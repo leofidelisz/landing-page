@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ink Room</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Walter+Turncoat&family=Luckiest+Guy&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#000; --paper:#fff; --card-bg:rgba(0,0,0,0.72);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:"Walter Turncoat";
+  background:var(--bg) url('https://www.cartoonbrew.com/wp-content/uploads/tumblr_m49kbhxesi1rouwdqo1_500.gif') center/cover no-repeat;
+  display:flex;align-items:center;justify-content:center;padding:28px;color:#fff;
+}
+
+.app{
+  width:980px;max-width:95vw;height:640px;max-height:86vh;
+  border:26px solid var(--paper);border-radius:12px;overflow:hidden;
+  background:rgba(255,255,255,0.02);
+  position:relative;box-shadow:0 40px 120px rgba(0,0,0,.9);
+}
+
+.flicker{position:absolute;inset:0;mix-blend-mode:screen;pointer-events:none}
+.flicker::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+  animation:flick 4s steps(6,end) infinite;
+}
+@keyframes flick{0%,20%,100%{opacity:.06}10%{opacity:.15}}
+
+.panel{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:420px;max-width:90%;
+  padding:34px;border-radius:10px;border:3px solid var(--paper);
+  background:var(--card-bg);text-align:center;z-index:10;
+  transition:.6s;
+}
+.panel.hidden{opacity:0;transform:translate(-50%,-40%);pointer-events:none}
+
+.brand{font-family:"Luckiest Guy";font-size:44px;margin-bottom:15px}
+
+input{
+  width:100%;padding:12px;margin-top:6px;
+  border-radius:8px;border:2px solid #000;background:#eee;font-size:15px;
+}
+.form-group{margin-top:16px;text-align:left}
+
+.btn{
+  width:100%;padding:12px;margin-top:16px;font-size:18px;
+  border-radius:10px;border:3px solid #000;background:#111;color:#fff;cursor:pointer;
+}
+.btn:hover{background:#fff;color:#000}
+
+.forgot{
+  margin-top:10px;background:none;border:none;color:#fff;
+  text-decoration:underline;font-size:13px;cursor:pointer;
+}
+
+.status{margin-top:8px;font-size:13px;color:#eee}
+
+.home{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;padding-top:30px;gap:16px;
+  opacity:0;pointer-events:none;transition:.5s;
+}
+.home.visible{opacity:1;pointer-events:auto}
+
+.home-card{
+  width:720px;max-width:90%;padding:26px;
+  background:rgba(0,0,0,.7);border-radius:10px;border:3px solid var(--paper);
+  text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.9);
+}
+
+.home-title{font-family:"Luckiest Guy";font-size:40px;margin-bottom:8px}
+
+.menu{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.menu button{
+  padding:10px 14px;border-radius:8px;border:3px solid #fff;background:none;color:#fff;
+  cursor:pointer;font-weight:bold;transition:.15s;
+}
+.menu button:hover{transform:translateY(-4px)}
+
+.logout{
+  margin-top:16px;padding:10px 14px;
+  border-radius:8px;border:3px solid #000;background:#fff;color:#000;font-weight:bold;cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="flicker"></div>
+
+  <!-- LOGIN -->
+  <section class="panel" id="loginPanel">
+    <div class="brand">THE INK ROOM</div>
+
+    <div class="form-group">
+      <label>Usuário</label>
+      <input id="user" type="text" placeholder="ex: demo" />
+    </div>
+
+    <div class="form-group">
+      <label>Senha</label>
+      <input id="pass" type="password" placeholder="1234" />
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <button class="btn" id="btnLogin">Entrar</button>
+    <button class="forgot" id="btnForgot">Esqueci a senha</button>
+  </section>
+
+  <!-- HOME -->
+  <main class="home" id="homeView">
+    <div class="home-card">
+      <div class="home-title">Bem-vindo!</div>
+
+      <div class="menu">
+        <button id="btnProfile">Perfil</button>
+        <button id="btnGallery">Galeria</button>
+        <button id="btnSettings">Configurações</button>
+        <button id="btnExtras">Extras</button>
+      </div>
+
+      <div class="content" id="homeContent">Use o menu acima.</div>
+
+      <button class="logout" id="btnLogout">Sair</button>
+    </div>
+  </main>
+
+</div>
+
+<script>
+function boing(){
+  try{
+    const ctx=new AudioContext(),o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine';o.frequency.setValueAtTime(220,ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(880,ctx.currentTime+.25);
+    g.gain.setValueAtTime(0,ctx.currentTime);
+    g.gain.linearRampToValueAtTime(.18,ctx.currentTime+.02);
+    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.5);
+    o.connect(g);g.connect(ctx.destination);
+    o.start();o.stop(ctx.currentTime+.6);
+  }catch{}
+}
+
+const loginPanel=document.getElementById("loginPanel");
+const homeView=document.getElementById("homeView");
+const user=document.getElementById("user");
+const pass=document.getElementById("pass");
+const statusEl=document.getElementById("status");
+
+document.getElementById("btnLogin").onclick=()=>{
+  const u=user.value.trim(),p=pass.value.trim();
+  if(!u||!p) return statusEl.textContent="Preencha tudo.";
+
+  statusEl.textContent="Verificando...";
+  setTimeout(()=>{
+    if((u==="demo"&&p==="1234")||u==="admin"){
+      statusEl.textContent="";
+      boing();
+      loginPanel.classList.add("hidden");
+      homeView.classList.add("visible");
+      document.getElementById("homeContent").textContent=`Olá ${u}!`;
+    }else{
+      statusEl.textContent="Login incorreto. Tente demo / 1234.";
+    }
+  },600);
+};
+
+document.getElementById("btnLogout").onclick=()=>{
+  boing();
+  homeView.classList.remove("visible");
+  loginPanel.classList.remove("hidden");
+  user.value=""; pass.value=""; statusEl.textContent="";
+};
+
+document.getElementById("btnForgot").onclick=()=>alert("Demo — função desativada.");
+
+document.getElementById("btnProfile").onclick=()=>{boing();homeContent.textContent="Perfil — Usuário De Teste."};
+document.getElementById("btnGallery").onclick=()=>{boing();homeContent.textContent="Galeria — 666 photos."};
+document.getElementById("btnSettings").onclick=()=>{boing();homeContent.textContent="Configurações — terá acessibilidade."};
+document.getElementById("btnExtras").onclick=()=>{boing();homeContent.textContent="Extras — Mickey passou aqui!";};
+</script>
+
+</body>
+</html>
